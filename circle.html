@@ -1,0 +1,979 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafaf8"><title>MyCircle · 互动圈</title><style>*{box-sizing:border-box;accent-color:#20201e}
+.editor-orbit .face.self{outline:none}
+.editor-orbit>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.editor-orbit .face{background:transparent!important;border:0;outline:0;isolation:auto}.editor-orbit .face img{opacity:0;pointer-events:none}.editor-orbit .face.draggable{touch-action:none;cursor:grab}.editor-orbit .face.draggable:active{cursor:grabbing}.editor-orbit .face:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.editor-empty{position:absolute;bottom:2%;left:0;right:0;text-align:center;font-size:11px;background:#ffffffd9;color:#555;padding:5px;pointer-events:none}.editor-section{border-top:1px solid var(--line);padding:2px 0}.editor-section>summary{display:block;font-size:12px;cursor:pointer;padding:14px 0}.editor-section>summary:before{content:'＋';margin-right:10px}.editor-section[open]>summary:before{content:'−'}.editor-controls{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;padding:6px 0 20px}.editor-field{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}.editor-field>label{font-size:11px;flex:0 0 100%;color:var(--muted)}.editor-field input:not([type=checkbox]):not([type=color]),.editor-field select{width:100%;min-width:0;max-width:100%}.editor-field input[type=text],.editor-field input[type=date]{border:1px solid var(--line);padding:7px 9px;background:var(--paper);font-size:12px}.editor-field input[type=range]{flex:1;min-width:60px;width:auto}.editor-field input[type=color]{width:30px;height:30px;padding:0}.editor-field input[id^=hex-]{flex:1;width:80px;font-family:ui-monospace,monospace}.editor-field input[type=file]{font-size:11px}.editor-field output{min-width:35px;text-align:right}.editor-field:has(input[type=checkbox]){justify-content:space-between}.editor-field:has(input[type=checkbox])>label{flex:1}.editor-field>span{font-size:10px;color:var(--muted)}.editor-small{font-size:11px;padding:4px 8px;border:1px solid var(--line)}.editor-actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:16px;border-top:1px solid var(--line)}.editor-actions button{font-size:11px;background:var(--wash)}@media(max-width:400px){.editor-controls{grid-template-columns:1fr;gap:16px}}
+:root{--ink:#20201e;--muted:#72726c;--line:#e4e4de;--paper:#fff;--wash:#f5f5f1;--radius:5px}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;background:none;border:0;min-width:0;border-radius:var(--radius)}
+button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 11px;line-height:1.4;transition:background .16s,color .16s,opacity .16s}
+button:not(:disabled):hover{background:var(--wash)}button:disabled{opacity:.32;cursor:default}button svg{width:16px;height:16px;flex-shrink:0}
+button.primary{background:var(--ink);color:white;padding:12px 19px;font-weight:600;white-space:nowrap}button.primary:not(:disabled):hover{background:#41413c}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}input:focus-visible{outline-offset:0}
+nav{width:min(1120px,calc(100% - 80px));height:80px;margin:auto;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+strong{display:flex;align-items:center;gap:9px;margin-right:auto;font-size:19px;letter-spacing:-.8px;font-weight:650}#logo{width:25px;height:25px}
+nav button{font-size:12px;padding:10px}main{width:min(1040px,calc(100% - 96px));margin:auto;padding-top:34px}
+#connection{padding-top:16px;border-bottom:1px solid var(--line)}summary{display:flex;align-items:center;gap:13px;padding:15px 0;cursor:pointer;list-style:none;font-size:12px;font-weight:600}summary::-webkit-details-marker{display:none}
+form{padding:4px 0 15px}.connection-fields{display:grid;grid-template-columns:1.05fr 1fr 1fr auto;gap:20px;align-items:end}.input-group{min-width:0}.input-group label{display:block;font-size:10px;letter-spacing:.4px;color:var(--muted);margin-bottom:6px}.input-group input{width:100%;height:38px;background:var(--wash);padding:9px 11px;border:1px solid transparent}.input-group input:focus{border-color:#999;background:#fff}.input-group input::placeholder{color:#a8a8a1}.handle-input{position:relative}.handle-input span{position:absolute;left:11px;top:8px;color:var(--muted)}.handle-input input{padding-left:29px}#go{height:38px;font-size:12px;min-width:128px}.privacy-note{font-size:10px;color:var(--muted);margin:10px 0 0;letter-spacing:.1px}
+.portrait{margin-top:21px}.portrait-heading{display:flex;align-items:center;justify-content:flex-end}.history-actions{display:flex;gap:4px}.history-actions button{font-size:11px;padding:6px 8px}.history-actions svg{width:13px;height:13px}
+.composition{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,500px) minmax(100px,1fr);align-items:center;gap:20px;margin:4px 0 12px}#stage{width:min(100%,52vh,500px);aspect-ratio:1;margin:0 auto}#orbit{width:100%;height:100%;position:relative}
+.margin-note{display:flex;flex-direction:column;gap:10px;align-self:center;color:var(--muted);font-size:11px;line-height:1.9;overflow-wrap:anywhere}.note-index{font:italic 16px Georgia,serif;color:var(--ink);margin-bottom:3px}.sample-note{font-size:10px;max-width:100px;color:var(--muted)}#source{color:var(--ink);max-width:150px;font-size:11px}.right-note{text-align:right;align-items:end}.portrait-count{font:400 50px/.95 Georgia,'Times New Roman',serif;letter-spacing:-3px;color:var(--ink)}.face{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;padding:0;display:grid;place-items:center;isolation:isolate}.face img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}.face.self{outline:1px solid #c9c9c0;outline-offset:5px}button.face:not(:disabled):hover{outline:2px solid var(--ink);outline-offset:3px;z-index:2}.face i,.face em{position:absolute;bottom:0;background:#20201edc;color:white;font:600 9px/12px Arial;max-width:100%;overflow:hidden;white-space:nowrap}.face i{top:0;right:0;bottom:auto;padding:2px}.face em{border-radius:3px;padding:0 2px}#coverage,#legend{font-size:11px;text-align:center;color:var(--muted);margin:0 0 14px;line-height:1.8}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 0}.tool-group{display:flex;align-items:center;gap:12px}.tool-label{font-size:10px;color:var(--muted)}select{padding:8px 24px 8px 9px;font-size:12px;max-width:100%;height:37px;background-color:var(--wash)}#sizes{display:flex;background:var(--wash);padding:3px;border-radius:5px;gap:1px}#sizes button{font-size:11px;font-variant-numeric:tabular-nums;min-width:36px;padding:6px 9px}#sizes .on{background:white;box-shadow:0 1px 3px #0000000d;color:var(--ink);font-weight:600;outline:1px solid #e9e9e2;outline-offset:-1px}.edit-group{border-left:1px solid var(--line);padding-left:12px;gap:3px}.edit-group button{font-size:12px}.tools .primary{font-size:12px;padding:11px 19px;margin-left:auto}button[aria-expanded=true]{background:var(--wash)}
+#options,#manage{max-width:520px;margin:0 auto;padding:18px 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}.row label,.row>span{font-size:12px}#options .row+ .row{border-top:1px solid #efefea}#options p{font-size:11px;color:var(--muted);margin:4px 0 12px}#colors{display:flex;gap:9px}#colors button{border:1px solid #d4d4cd;width:20px;height:20px;padding:0;border-radius:50%}#colors .on{outline:1px solid var(--ink);outline-offset:3px}input[type=range]{width:150px}input[type=checkbox]{width:16px;height:16px;cursor:pointer}output{font:11px ui-monospace,monospace;color:var(--muted);min-width:34px}#manage{display:flex;flex-wrap:wrap;gap:10px}#manage>input{flex:1;border:1px solid var(--line);padding:8px 10px;width:100px}#list{width:100%;max-height:320px;overflow:auto}.person{width:100%;display:flex;justify-content:start;font-size:12px;padding:10px 5px;border-bottom:1px solid #f0f0ec}.person span{margin-left:auto;color:var(--muted);font-size:11px}.person img{width:28px;height:28px;border-radius:50%}
+
+dialog{width:min(calc(100% - 32px),430px);max-height:85vh;border:1px solid var(--line);border-radius:8px;padding:24px;color:var(--ink)}dialog::backdrop{background:#1115;backdrop-filter:blur(3px)}h2{font-size:21px;font-weight:600;letter-spacing:-.6px;margin:0}article{white-space:pre-line;display:grid;gap:12px;margin-top:16px;overflow-wrap:anywhere;font-size:13px}article img{width:64px;height:64px;border-radius:50%}article button{border-top:1px solid var(--line);justify-content:start;padding:12px 4px}#close{width:36px;height:36px}#toast{position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:5px;padding:11px 20px;max-width:calc(100% - 32px);width:max-content;font-size:12px}
+@media(min-width:1500px){#stage{width:min(100%,56vh,540px)}.composition{grid-template-columns:1fr 540px 1fr}}
+@media(max-width:850px){nav{width:calc(100% - 40px)}main{width:calc(100% - 48px)}.connection-fields{gap:12px}.composition{grid-template-columns:100px minmax(0,1fr) 100px;gap:10px}.tools{gap:9px}.tool-group{gap:6px}.edit-group{padding-left:5px}.tool-label{display:none}.tools .primary{padding:11px 12px}}
+@media(max-width:600px){nav{height:65px;width:calc(100% - 36px);gap:2px}strong{font-size:18px;gap:7px}nav button{padding:10px 7px;min-height:40px}#importer{font-size:0;gap:0}#importer svg{width:17px;height:17px}#lang svg{display:none}#logout{font-size:11px}main{width:calc(100% - 36px);padding-top:24px}summary{padding:13px 0}.connection-fields{grid-template-columns:1fr 1fr;gap:12px}form{padding-bottom:12px}.input-group:first-child{grid-column:1/-1}.input-group input{height:40px}#go{grid-column:1/-1;height:40px;margin-top:1px}.privacy-note{font-size:10px;line-height:1.7}.portrait{margin-top:18px}.history-actions button{padding:8px 6px;min-height:36px}.history-actions svg{display:none}.composition{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 18px}#stage{order:0;width:100%;margin:0 auto 19px}.margin-note{order:1;flex:1;font-size:10px;gap:3px;align-self:center}.note-index{display:none}.sample-note{max-width:none;font-size:9px}#source{max-width:none;font-size:11px}.right-note{order:2;gap:3px}.portrait-count{font-size:30px;letter-spacing:-1px}.right-note>span:nth-child(2){font-size:9px}.tools{flex-wrap:wrap;padding:12px 0;gap:12px 8px}.layout-group{flex:1}.size-group{margin-left:auto}select{font-size:11px;height:38px;padding-left:9px}#sizes button{min-width:31px;min-height:32px;padding:6px;font-size:10px}.edit-group{border:0;padding:0;margin-left:-7px;gap:0}.edit-group button{min-height:40px;padding:9px 8px}.tools .primary{margin-left:auto;min-height:40px;padding:10px 15px}#colors{gap:7px}#colors button{width:18px;height:18px}.face em{font-size:7px;line-height:9px}}
+.tools{flex-wrap:wrap}.size-group{min-width:0}
+@media(max-width:600px){.size-group{flex-basis:100%;order:1;justify-content:space-between}.size-group .tool-label{display:block}#sizes{flex-wrap:wrap}#sizes button{min-width:30px}.edit-group{order:2}.tools #save{order:3}.layout-group{flex-basis:100%}.layout-group .tool-label{display:block}.layout-group select{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Editorial finish. Scene dimensions and absolute avatar coordinates stay untouched. */
+:root{--ink:#202020;--muted:#656565;--line:#e2e2e2;--wash:#f5f5f5}
+body{font-variant-numeric:tabular-nums}
+main{padding-bottom:64px}
+nav button{min-height:40px}
+.connection-fields{gap:16px}
+.input-group label{font-size:11px;line-height:1.5;letter-spacing:.02em;margin-bottom:8px}
+.input-group>input,.handle-input{height:42px;border:1px solid transparent;transition:border-color .16s,background .16s}
+.input-group>input:hover,.handle-input:hover{border-color:#c7c7c7}
+.handle-input:focus-within{border-color:var(--ink)}
+.handle-input{border:0}
+.handle-input input{height:100%}
+.handle-input span{top:50%;transform:translateY(-50%)}
+.input-group input::placeholder{color:#787878}
+.privacy-note{font-size:11px;line-height:1.8;margin:10px 0 0;max-width:70ch}
+#go{min-height:42px}
+.portrait-heading{margin:20px 0 12px;min-height:36px}
+.history-actions button{min-height:36px;font-size:12px}
+.margin-note{font-size:12px;gap:8px}
+#source{font-size:12px;line-height:1.8}
+.sample-note{font-size:11px;line-height:1.8}
+#coverage,#legend{font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.tools{gap:16px;padding:16px 0}
+.tool-group{gap:10px;min-width:0}
+.tool-label{font-size:11px;white-space:nowrap}
+select{height:40px;font-size:13px}
+.layout-group select{max-width:190px}
+#sizes{gap:2px}
+#sizes button{min-width:32px;min-height:32px;font-size:12px;padding:6px}
+#sizes button.on{box-shadow:none;outline:1px solid #d8d8d8;outline-offset:-1px}
+.edit-group{padding-left:14px}
+.edit-group button{min-height:40px;font-size:13px}
+#save{min-height:42px}
+button:disabled{opacity:1;color:#888;cursor:not-allowed}
+button.primary:disabled{background:#e8e8e8;color:#737373}
+button:not(.face):focus-visible,select:focus-visible,summary:focus-visible{outline-offset:3px}
+input:disabled,select:disabled{color:#888;background:#f5f5f5;cursor:not-allowed}
+input::placeholder{color:#787878;opacity:1}
+select:hover{background-color:#ededed}
+input[type=checkbox]{width:18px;height:18px;flex-shrink:0;cursor:pointer}
+input[type=range]{height:28px;cursor:pointer}
+#options,#manage{max-width:760px;padding:12px 0 24px}
+#options>.row{min-height:58px;padding:12px 0;gap:16px;font-size:13px}
+#options>.row>div:first-child{min-width:0}
+#options .row p{font-size:12px;line-height:1.7;margin:4px 0 0}
+#colors{flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:65%;padding:4px}
+#colors button{width:24px;height:24px;flex-shrink:0}
+#options>#editor-fields{margin-top:12px}
+.editor-section{padding:0}
+.editor-section>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:14px 4px;font-size:13px;line-height:1.6;letter-spacing:.015em;border-radius:var(--radius);transition:background .16s}
+.editor-section>summary::before{content:'+';display:inline-grid;place-items:center;flex:0 0 16px;margin:0;font:18px/1 ui-monospace,monospace;color:var(--muted)}
+.editor-section[open]>summary::before{content:'−'}
+.editor-section>summary:hover{background:var(--wash)}
+.editor-section[open]>summary{margin-bottom:4px}
+.editor-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;padding:8px 4px 28px;align-items:start}
+.editor-field{gap:8px;min-height:64px;align-content:start}
+.editor-field>label{font-size:12px;line-height:1.6;color:#535353;overflow-wrap:anywhere}
+.editor-field input[type=text],.editor-field input[type=date],.editor-field select{min-height:40px;font-size:13px;border-radius:var(--radius)}
+.editor-field input[type=text],.editor-field input[type=date]{padding:8px 10px}
+.editor-field input[type=text]:hover,.editor-field input[type=date]:hover{border-color:#aaa}
+.editor-field input[type=range]{min-width:0;flex:1 1 0;width:0}
+.editor-field output{flex:0 0 42px;min-width:42px;font:12px/28px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+.editor-field input[type=color]{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.editor-field input[id^=hex-]{flex:1 1 0;width:0;font-size:12px}
+.editor-field input[type=file]{min-height:40px;font-size:12px;line-height:1.6;overflow:hidden}
+.editor-field input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:var(--wash);border:1px solid var(--line);border-radius:4px;padding:8px;margin-right:8px;cursor:pointer}
+.editor-field:has(input[type=checkbox]){min-height:44px;align-content:center;align-items:center}
+.editor-field:has(input[type=checkbox])>label{cursor:pointer;padding:8px 0}
+.editor-field>span{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#options .editor-note{font-size:12px;line-height:1.8;margin:0;max-width:85ch}
+.editor-small{min-height:36px;font-size:12px;line-height:1.5;padding:7px 10px}
+.editor-actions{gap:8px;padding:20px 0 0}
+.editor-actions button{background:var(--paper);border:1px solid var(--line)}
+.editor-actions button:disabled{border-color:#ededed}
+#manage{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:16px}
+#filter,#manage>#search{margin:0;width:100%;height:42px;font-size:13px}
+#search{border:1px solid var(--line);padding:8px 12px;border-radius:var(--radius)}
+#list{grid-column:1/-1}
+#list>p{font-size:13px;color:var(--muted);line-height:1.8;padding:20px 0;margin:0}
+#list button{min-height:44px;font-size:13px}
+#toast{max-width:calc(100% - 32px);font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+@media(min-width:901px){
+  .edit-group{margin-right:auto}
+}
+@media(min-width:601px) and (max-width:900px){
+  .connection-fields{grid-template-columns:1fr 1fr;gap:16px 20px}
+  .tools{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 20px}
+  .tools .tool-label{display:block}
+  .size-group{justify-self:start;grid-column:1/-1}
+  .edit-group{margin:0;border:0;padding:0}
+  #save{justify-self:end;margin:0}
+}
+@media(max-width:600px){
+  main{padding-bottom:36px}
+  .connection-fields{gap:14px 12px}
+  .input-group label{font-size:12px;margin-bottom:7px}
+  .input-group>input,.handle-input{height:44px}
+  .input-group input{font-size:16px}
+  .handle-input input{height:100%}
+  #go{min-height:44px}
+  nav button{min-height:44px}
+  .privacy-note{font-size:11px;line-height:1.8}
+  .portrait-heading{margin:16px 0 8px}
+  .history-actions button{min-height:40px}
+  .composition{row-gap:0;margin-bottom:20px}
+  .margin-note{font-size:11px;gap:4px;line-height:1.7}
+  #source{font-size:11px;max-width:100%;text-wrap:pretty;word-break:keep-all}
+  .sample-note{font-size:11px;max-width:100%}
+  .right-note{gap:6px;max-width:90px}
+  #coverage,#legend{font-size:11px;text-align:left;margin-bottom:16px}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0}
+  .tool-group{gap:12px;width:100%}
+  .tool-label{font-size:12px}
+  .layout-group select{height:44px;max-width:calc(100% - 44px);font-size:13px}
+  .size-group{align-items:center;flex-wrap:wrap;margin:0}
+  #sizes{margin-left:auto;max-width:100%;gap:0}
+  #sizes button{min-height:38px;min-width:30px;padding:6px 5px}
+  .edit-group{grid-column:1;justify-content:flex-start;padding:0;border:0;margin:0;gap:12px}
+  .edit-group button{min-height:44px;padding:10px 8px}
+  .tools #save{grid-column:1;grid-row:auto;width:100%;min-height:44px;margin:0}
+  #options,#manage{padding-top:12px}
+  #options>.row{min-height:60px}
+  #colors{gap:7px;max-width:70%}
+  #colors button{width:22px;height:22px}
+  .editor-section>summary{min-height:52px;padding-left:0;padding-right:0}
+  .editor-controls{grid-template-columns:minmax(0,1fr);gap:18px;padding:8px 0 24px}
+  .editor-field{min-height:64px;gap:8px}
+  .editor-field input[type=text],.editor-field input[type=date],.editor-field select{min-height:44px;font-size:16px}
+  .editor-field input[id^=hex-]{font-size:16px}
+  .editor-field input[type=range]{height:32px}
+  .editor-field output{line-height:32px}
+  .editor-field:has(input[type=checkbox]){min-height:44px}
+  .editor-field:has(input[type=checkbox])>label{padding:12px 0}
+  .editor-small{min-height:44px}
+  .editor-actions{gap:8px}
+  .editor-actions button{flex:1 1 130px}
+  #manage{grid-template-columns:minmax(0,1fr);gap:12px}
+  #filter,#manage>#search{height:44px;font-size:16px}
+  #list{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Settings atelier: six chapters, quiet subgroups, purpose-built controls. */
+#options{max-width:840px;padding:0 0 32px}
+.settings-heading{padding:32px 0 24px}
+.settings-heading h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.04em;line-height:1.4}
+#options .settings-heading p{font-size:12px;line-height:1.8;margin:8px 0 0;color:var(--muted)}
+#options>.row{padding:16px 20px;background:#f7f7f7;min-height:68px;border:0}
+#options>.row+.row{border-top:1px solid #e7e7e7}
+#options>.row:first-of-type{border-radius:5px 5px 0 0}
+#options>.row>label,#options>.row>span,#options>.row>div>label{font-size:13px;font-weight:500}
+#options>.row p{font-size:11px;line-height:1.7}
+#options>#editor-fields{margin-top:28px;border-bottom:1px solid var(--line)}
+.editor-section>summary{position:relative;min-height:82px;padding:19px 4px;gap:20px;border-radius:0}
+.editor-section>summary::before{display:none}
+.editor-section>summary::after{content:'+';font:22px/1 ui-monospace,monospace;color:var(--muted);margin-left:auto;flex:0 0 20px;text-align:center}
+.editor-section[open]>summary::after{content:'−';color:var(--ink)}
+.editor-section>summary:hover{background:#fafafa}
+.section-number{font:italic 22px/1 Georgia,serif;color:#777;flex:0 0 28px}
+.section-copy{display:flex;flex:1;gap:20px;align-items:baseline;min-width:0}
+.section-title{font-size:15px;font-weight:600;letter-spacing:0;min-width:150px}
+.section-description{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0}
+.editor-section[open]>summary{margin:0}
+.editor-section[open] .section-number{color:var(--ink)}
+.editor-controls{display:block;padding:0 4px 12px 52px}
+.editor-subgroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;row-gap:22px;min-width:0;border:0;border-top:1px solid var(--line);padding:20px 0 28px;margin:12px 0 0}
+.editor-subgroup>legend{padding:0 12px 0 0;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.editor-subgroup:not(:has(.editor-field:not([hidden]))){display:none}
+.editor-field{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;min-height:0;align-items:center;align-content:start}
+.editor-field>label{grid-column:1/-1;font-size:12px;line-height:1.6;color:var(--ink);min-width:0}
+.field-title{display:block}
+.field-hint{display:block;font-size:11px;line-height:1.6;color:var(--muted);font-weight:400;margin-top:3px}
+.editor-field input:not([type=checkbox]):not([type=color]):not([type=range]),.editor-field select{grid-column:1/-1;background:#fafafa;border:1px solid #dedede;min-height:40px}
+.editor-field input[type=text],.editor-field input[type=date],.editor-field select{font-size:12px}
+.editor-field select{padding-right:25px}
+.editor-field input:hover,.editor-field select:hover{border-color:#999;background-color:#fff}
+.editor-field input:focus-visible,.editor-field select:focus-visible{background-color:#fff}
+.editor-field input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:32px;min-width:0;margin:0;background:transparent;border:0}
+.editor-field input[type=range]::-webkit-slider-runnable-track{height:2px;background:#d3d3d3;border:0}
+.editor-field input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;background:var(--ink);border:2px solid var(--paper);outline:1px solid var(--ink);border-radius:50%;margin-top:-5px}
+.editor-field input[type=range]::-moz-range-track{height:2px;background:#d3d3d3;border:0}
+.editor-field input[type=range]::-moz-range-thumb{width:9px;height:9px;background:var(--ink);border:2px solid var(--paper);outline:1px solid var(--ink);border-radius:50%}
+.editor-field input[type=range]:hover::-webkit-slider-thumb{outline-width:2px}
+#options #gap{appearance:none;-webkit-appearance:none;background:transparent;height:32px;width:180px;margin:0 0 0 auto}
+#options #gap::-webkit-slider-runnable-track{height:2px;background:#c9c9c9}
+#options #gap::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;border:2px solid white;outline:1px solid var(--ink);background:var(--ink);border-radius:50%;margin-top:-5px}
+#options #gap::-moz-range-track{height:2px;background:#c9c9c9}
+#options #gap::-moz-range-thumb{width:9px;height:9px;border:2px solid white;outline:1px solid var(--ink);background:var(--ink);border-radius:50%}
+#options #px{width:48px;min-width:48px;font:11px/30px ui-monospace,monospace;text-align:center;background:white;border:1px solid var(--line);border-radius:4px}
+.editor-field output{font:11px/30px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid var(--line);border-radius:4px;text-align:center;background:white;min-width:0;width:48px}
+.editor-field[data-control=color]{grid-template-columns:32px minmax(0,1fr)}
+.editor-field input[type=color]{width:32px;height:32px;min-width:32px;border:0;padding:0;border-radius:3px;background:transparent}
+.editor-field input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+.editor-field input[type=color]::-webkit-color-swatch{border:1px solid #bbb;border-radius:2px}
+.editor-field input[id^=hex-]{grid-column:2!important;width:100%;min-height:36px!important;font-size:12px;letter-spacing:.025em}
+.editor-field:has(input[type=checkbox]){display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;min-height:40px;border-bottom:1px solid #eee;gap:16px;padding:0 0 8px}
+.editor-field:has(input[type=checkbox])>label{padding:0;flex:1;min-width:0}
+#options input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:30px;height:20px;flex:0 0 30px;border:1px solid #b5b5b5;border-radius:3px;background:#fff;cursor:pointer;margin:0}
+#options input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:1px;background:#aaa;transition:transform .16s,background .16s}
+#options input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+#options input[type=checkbox]:checked::after{transform:translateX(10px);background:#fff}
+#options input[type=checkbox]:hover{border-color:var(--ink)}
+.editor-field[data-control=image]{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;min-height:0;padding:0}
+.editor-field[data-control=image]>label{flex:0 0 100%}
+.editor-field input[type=file]{width:100%;background:#fafafa;border:1px dashed #bbb!important;border-radius:4px;padding:12px;font-size:12px;min-height:64px!important}
+.editor-field input[type=file]::file-selector-button{background:white;margin-right:12px;padding:7px 12px}
+.editor-field[data-control=image]>span{font-size:11px;margin-right:auto}
+.editor-section>p{margin:0 4px 24px 52px!important;font-size:11px!important;line-height:1.8}
+.editor-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:28px 0 0;border:0}
+.editor-recovery,.editor-storage{display:flex;flex-wrap:wrap;align-content:start;gap:8px}
+.editor-actions h3{flex:0 0 100%;margin:0 0 6px;font-size:12px;font-weight:600}
+.editor-actions button{font-size:11px;min-height:36px;padding:8px 10px;background:white;border-color:#ddd}
+.editor-actions #editor-store{background:var(--ink);color:white;border-color:var(--ink)}
+.editor-actions #editor-store:hover{background:#444}
+.editor-actions button:disabled{color:#999;border-color:#eee}
+@media(max-width:600px){
+  .settings-heading{padding:26px 0 20px}
+  .settings-heading h2{font-size:20px}
+  #options>.row{padding:14px 12px;min-height:70px;gap:12px}
+  #options>.row p{max-width:none}
+  #options #colors{gap:6px;padding:3px;max-width:66%}
+  #options #colors button{width:20px;height:20px}
+  #options>.row>input[type=range]{width:100%;min-width:30px;flex:1}
+  #options #gap{width:0;min-width:30px;flex:1}
+  #options>.row:has(#gap)>label{white-space:nowrap}
+  #options>.row>output{min-width:34px}
+  #options>#editor-fields{margin-top:24px}
+  .editor-section>summary{min-height:84px;gap:12px;padding:18px 0}
+  .section-number{font-size:20px;flex-basis:25px}
+  .section-copy{display:block}
+  .section-title{display:block;font-size:14px;min-width:0}
+  .section-description{display:block;font-size:11px;margin-top:4px;line-height:1.5}
+  .editor-controls{padding:0 0 8px}
+  .editor-subgroup{column-gap:18px;row-gap:20px;padding:18px 0 24px;margin-top:12px}
+  .editor-field:not([data-control=checkbox]){grid-column:1/-1}
+  .editor-field>label{font-size:13px}
+  .editor-field input:not([type=range]):not([type=checkbox]):not([type=color]),.editor-field select{min-height:44px;font-size:16px}
+  .editor-field input[id^=hex-]{min-height:44px!important;font-size:16px}
+  .editor-field[data-control=color]{grid-template-columns:36px minmax(0,1fr)}
+  .editor-field input[type=color]{width:36px;height:36px}
+  .editor-field:has(input[type=checkbox]){grid-column:1/-1;min-height:44px;padding-bottom:10px}
+  .editor-field[data-control=range]{grid-template-columns:minmax(0,1fr) 52px}
+  .editor-field output{width:52px;line-height:32px}
+  .editor-field input[type=range]{height:36px}
+  .editor-section>p{margin:0 0 22px!important}
+  .editor-actions{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:24px}
+  .editor-actions button{min-height:44px;font-size:12px;flex:1 1 120px}
+  .editor-actions h3{font-size:13px}
+}
+</style></head>
+<body><header><nav><strong><svg viewBox="0 0 40 40" width="25" id="logo" aria-hidden="true"></svg>MyCircle</strong>
+<button id="importer" hidden data-i="upload" data-t="导入存档|Import archive"></button><input hidden disabled type="file" id="file" accept=".json,.js">
+<button id="lang" data-i="globe">EN</button><button hidden id="logout" data-t="退出连接|Disconnect"></button></nav></header>
+<main>
+<div id="connection">
+<form><div class="connection-fields"><div class="input-group"><label for="name" data-t="X 用户名|X username"></label><div class="handle-input"><span>@</span><input id="name" placeholder="username" aria-label="X 用户名" required pattern="@?[a-zA-Z0-9_]{1,15}" autocomplete="off"></div></div>
+<div class="input-group"><label for="auth">auth_token</label><input id="auth" type="password" placeholder="••••••••" required autocomplete="off"></div><div class="input-group"><label for="csrf">ct0</label><input id="csrf" type="password" placeholder="••••••••" required autocomplete="off"></div>
+<button class="primary" id="go" data-t="生成互动圈 ↗|Generate circle ↗"></button></div><p class="privacy-note" data-t="凭据不写入浏览器存储。成功读取后，可导入本地存档。|Credentials are never saved to browser storage. Local import unlocks after a successful read."></p></form></div>
+<section class="portrait" aria-label="互动圈预览 / Circle preview"><div class="portrait-heading"><div class="history-actions"><button id="undo" data-i="undo" data-t="撤销|Undo"></button><button id="reset" data-i="reset" data-t="重置|Reset"></button></div></div>
+<div class="composition"><div class="margin-note"><span class="note-index">FIG. 01</span><span id="source"></span><span class="sample-note" id="sample-note" data-t="示例互动，仅供预览|Illustrative interactions only"></span></div><div id="stage"><div id="orbit"></div></div><div class="margin-note right-note"><span class="portrait-count" id="portrait-count">50</span><span data-t="位圈内好友|people in orbit"></span></div></div>
+<p id="coverage" role="status" hidden></p><p id="legend" hidden data-t="从右上顺时针：回复 · 提及 · 引用 · 转发|Clockwise from top right: replies · mentions · quotes · reposts"></p></section>
+<div class="tools"><select id="layout" hidden aria-label="排版"><option value="rings" data-t="同心圆环|Concentric rings"></option></select>
+<div class="tool-group size-group"><span class="tool-label" data-t="人数|People"></span><div id="sizes" role="group" aria-label="显示人数 / Circle size"></div></div><div class="tool-group edit-group"><button id="settings" data-i="sliders" aria-expanded="false" aria-controls="options" data-t="设置|Settings"></button><button id="members" data-i="users" aria-expanded="false" aria-controls="manage" data-t="成员|Members"></button></div>
+<button class="primary" id="save" data-i="download" data-t="导出图片|Export image"></button></div>
+<div id="options" hidden><div class="row"><div><label for="safe" data-t="防对线模式|Debate filter"></label><p data-t="降低短时间内连续回复的权重|Discount repeated replies in a day"></p></div><input type="checkbox" role="switch" checked id="safe"></div>
+<div class="row"><span data-t="画布背景|Canvas background"></span><div id="colors"></div></div><div class="row"><label for="gap" data-t="头像间距|Avatar spacing"></label><input type="range" min="0" max="14" value="5" id="gap"><output id="px"></output></div>
+<div class="row"><label for="names" data-t="显示用户名|Show usernames"></label><input type="checkbox" role="switch" id="names"></div></div>
+<div hidden id="manage"><select id="filter" aria-label="成员筛选 / Filter members"></select><input type="search" id="search" aria-label="搜索成员 / Search members"><div id="list"></div></div>
+</main>
+<dialog><div class="row"><h2></h2><button data-i="x" id="close" aria-label="关闭 / Close"></button></div><article></article></dialog><div id="toast" role="status" hidden></div><script>// Shared by the standalone page and the node tests. No framework dependency.
+function scoreInteractions(users, events, {now=Date.now(),safe=true,selfId}={}) {
+  const map=new Map(users.map(u=>[u.id,{...u,points:0,count:0,days:new Map()}]))
+  const weights={reply:3,quote:2,mention:1.5,repost:1},seen=new Set()
+  // Recent replies get the full allowance first, regardless of API/archive order.
+  const ordered=events.filter(e=>Number.isFinite(e.date)&&e.date<=now&&weights[e.type])
+    .slice().sort((a,b)=>b.date-a.date||String(a.tweetId||'').localeCompare(String(b.tweetId||''))||weights[b.type]-weights[a.type])
+  for(const e of ordered){
+    const u=map.get(e.id);if(!u||e.id===selfId)continue
+    if(e.tweetId){const key=JSON.stringify([e.tweetId,e.id]);if(seen.has(key))continue;seen.add(key)}
+    let weight=weights[e.type]
+    if(e.type==='reply'){
+      const day=Math.floor(e.date/86400000),n=u.days.get(day)||0
+      u.days.set(day,n+1)
+      if(safe)weight=n<3?3:n<6?1:n<10?.5:.1
+    }
+    const points=weight*2**(-(now-e.date)/2592000000)
+    u.points+=points;u.count++
+    u.signals??={reply:0,mention:0,quote:0,repost:0}
+    u.signals[e.type]+=points
+  }
+  return [...map.values()].filter(u=>u.count)
+    .map(u=>{
+      // The strongest kind of interaction, used by the quadrant layout.
+      const order=['reply','quote','mention','repost']
+      const mainType=order.find(type=>u.signals?.[type]>0)||'mention'
+      return {...u,mainType}
+    })
+    .sort((a,b)=>b.points-a.points||String(a.id).localeCompare(String(b.id)))
+}
+
+// Shared 600px coordinates for DOM preview and PNG; no module syntax when inlined.
+function legacyLayout(me,people,size,kind,gap){
+  const center=size<=8?200:size<=24?140:size<=50?106:86
+  const result=[{u:me,x:300,y:300,d:center}]
+  function place(u,r,a,d){result.push({u,x:300+r*Math.cos(a),y:300+r*Math.sin(a),d})}
+  function ring(group,r,d){group.forEach((u,i)=>place(u,r,-Math.PI/2+2*Math.PI*i/group.length,d))}
+  if(kind==='flower'){
+    const inner=center/2+(size<=8?70:size<=24?55:size<=50?40:32),outer=size<=8?222:size<=24?246:size<=50?260:276
+    people.forEach((u,i)=>place(u,Math.sqrt(inner**2+(outer**2-inner**2)*i/Math.max(1,people.length-1)),i*Math.PI*(3-Math.sqrt(5))-Math.PI/2,160))
+  }else if(kind==='rays'){
+    const keys=['reply','mention','quote','repost'],sectors=keys.map(()=>[])
+    for(const u of people){
+      const values=keys.map(k=>u.signals?.[k]||0)
+      sectors[values.indexOf(Math.max(...values))].push(u)
+    }
+    sectors.forEach((group,s)=>{
+      const rows=Math.max(1,Math.round(Math.sqrt(group.length*.72))),step=(290-center/2)/rows
+      let index=0
+      for(let j=0;j<rows;j++){
+        const r=center/2+(j+.5)*step
+        const end=j===rows-1?group.length:Math.round(group.length*((r+step/2)**2-(center/2)**2)/(290**2-(center/2)**2))
+        const n=end-index
+        for(let i=0;i<n;i++)place(group[index++],r,(s-1+(i+.5)/n)*Math.PI/2,step)
+      }
+    })
+  }else if(kind==='core'){
+    const n=Math.min(size<=8?3:size<=24?6:8,people.length)
+    ring(people.slice(0,n),size<=8?151:size<=50?130:112,size<=50?108:78)
+    ring(people.slice(n),size<=24?246:size<=50?269:282,96)
+  }else{
+    const rest=people.slice()
+    const presets={
+      8:[[8,202,148]],
+      16:[[6,133,104],[10,242,105]],
+      24:[[8,137,104],[16,248,94]],
+      36:[[6,105,80],[12,185,72],[18,264,63]],
+      50:[[8,105,80],[16,185,72],[26,264,63]],
+      75:[[8,88,60],[15,148,56],[23,210,52],[29,269,49]],
+      100:[[10,88,52],[20,148,46],[30,210,42],[40,272,39]],
+    }
+    const rings=presets[size]||presets[100]
+    for(const [count,r,d] of rings)ring(rest.splice(0,count),r,d)
+  }
+  for(const p of result.slice(1)){
+    let limit=Math.min(p.d,2*Math.min(p.x,p.y,600-p.x,600-p.y))
+    for(const q of result)if(q!==p){
+      const distance=Math.hypot(q.x-p.x,q.y-p.y)
+      limit=Math.min(limit,q===result[0]?2*distance-center:distance)
+    }
+    p.d=Math.max(1,limit-gap)
+  }
+  return result
+}
+
+// Optional editor geometry; the original five-argument contract stays intact.
+function minimalLayout(me,people,size,kind,gap,options){
+  if(!options&&['rings','flower','rays','core'].includes(kind))return legacyLayout(me,people,size,kind,gap)
+  const o=options||{},n=people.length,tau=Math.PI*2,center=o.centerDiameter|| (size<=8?200:size<=24?140:size<=50?106:86)
+  let result
+  const ringCount=o.ringCount||0
+  if(['rings','flower','rays','core'].includes(kind)&&!(kind==='rings'&&(ringCount||o.capacities))){
+    result=legacyLayout(me,people,size,kind,0)
+  }else{
+    result=[{u:me,x:300,y:300,d:center}]
+    const put=(u,x,y,d=64)=>result.push({u,x:300+x,y:300+y,d})
+    const polar=(u,r,a,d)=>put(u,r*Math.cos(a),r*Math.sin(a),d)
+    const columns=Math.max(1,o.columns||Math.ceil(Math.sqrt(n+1))),petals=o.petals||5,turns=o.turns||3
+    if(kind==='rings'){
+      const capacities=String(o.capacities||'').split(',').map(Number).filter(v=>Number.isInteger(v)&&v>0).slice(0,10)
+      const count=ringCount||Math.max(1,capacities.length)||3
+      let index=0,level=0
+      while(index<n){
+        const capacity=capacities[level]||Math.ceil((n-index)/Math.max(1,count-level)),group=people.slice(index,index+capacity)
+        const r=center/2+45+level*65
+        group.forEach((u,i)=>polar(u,r,-Math.PI/2+tau*i/group.length,80));index+=group.length;level++
+      }
+    }else if(kind==='grid'||kind==='honeycomb'){
+      const coords=[]
+      for(let row=-n;row<=n;row++)for(let col=0;col<columns;col++){
+        const x=(col-Math.floor(columns/2)+(kind==='honeycomb'&&Math.abs(row)%2?.5:0))*75,y=row*(kind==='honeycomb'?65:75)
+        if(x||y)coords.push({x,y})
+      }
+      coords.sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)||a.y-b.y||a.x-b.x)
+      coords.slice(0,n).forEach((p,i)=>put(people[i],p.x,p.y,65))
+    }else if(kind==='tree'){
+      const branches=o.branches||3,levels=Math.ceil(Math.log(n*(branches-1)+1)/Math.log(branches))||1
+      result[0].y=65
+      let i=0
+      for(let level=1;i<n;level++){
+        const count=Math.min(branches**level,n-i)
+        for(let j=0;j<count;j++)put(people[i++],(j+.5)*540/count-270,65+level*460/levels-300,Math.min(65,500/count))
+      }
+    }else if(kind==='bubbles'){
+      // Deterministic phyllotaxis with seeded radial jitter, never Math.random().
+      let seed=(o.seed||1)>>>0
+      people.forEach((u,i)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;polar(u,105+160*Math.sqrt((i+.4)/Math.max(1,n)),i*2.399963+(seed/4294967296-.5)*.3,85)})
+    }else people.forEach((u,i)=>{
+      const f=(i+.5)/Math.max(1,n),a=-Math.PI/2+tau*f
+      if(kind==='spiral')polar(u,100+175*f,-Math.PI/2+tau*turns*f*(o.clockwise===false?-1:1),80)
+      else if(kind==='rose')polar(u,125+145*Math.abs(Math.cos(petals*a)),a,70)
+      else if(kind==='ellipses'){
+        const track=i%3,r=140+track*65,angle=-Math.PI/2+tau*Math.floor(i/3)/Math.max(1,Math.ceil((n-track)/3)),tilt=(o.tilt||0)*Math.PI/180+track*Math.PI/3
+        const x=r*Math.cos(angle),y=r*(o.ellipse||.6)*Math.sin(angle)
+        put(u,x*Math.cos(tilt)-y*Math.sin(tilt),x*Math.sin(tilt)+y*Math.cos(tilt),70)
+      }else if(kind==='wave')put(u,-265+530*f,135+80*Math.sin(tau*turns*f),70)
+      else if(kind==='doubleHelix')put(u,-265+530*f,(i%2?1:-1)*(140+70*Math.sin(tau*turns*f)),70)
+      else polar(u,220,a,70)
+    })
+  }
+  result[0].d=center
+  const radial=1+(o.ringGap||0)/100,angle=(o.rotation||0)*Math.PI/180
+  for(const [i,p] of result.entries()){
+    const x=(p.x-300)*radial,y=(p.y-300)*radial
+    p.x=300+x*Math.cos(angle)-y*Math.sin(angle);p.y=300+x*Math.sin(angle)+y*Math.cos(angle)
+    if(i){p.d=o.diameter||p.d;if(o.sizeBy!=='uniform'&&o.sizeBy){const f=o.sizeBy==='score'?Math.max(0,p.u.points||0)/Math.max(1,...people.map(u=>u.points||0)):1-(p.u.rank-1||i-1)/Math.max(1,n-1);p.d*=((o.minRatio||40)/100+(1-(o.minRatio||40)/100)*f)}}
+  }
+  if(o.showSelf===false)result.shift()
+  else if(result.length>1){
+    const self=result[0],nearest=Math.min(...result.slice(1).map(p=>Math.hypot(p.x-self.x,p.y-self.y))),expand=Math.max(1,(self.d/2+20)/Math.max(.001,nearest))
+    for(const p of result.slice(1)){p.x=self.x+(p.x-self.x)*expand;p.y=self.y+(p.y-self.y)*expand}
+  }
+  // Fit positions and diameters together, then enforce a non-overlap diameter cap.
+  let extent=1
+  for(const p of result)extent=Math.max(extent,Math.abs(p.x-300)+p.d/2,Math.abs(p.y-300)+p.d/2)
+  const fit=Math.min(1,294/extent)
+  for(const p of result){p.x=300+(p.x-300)*fit;p.y=300+(p.y-300)*fit;p.d*=fit}
+  for(const p of result){
+    if(p.u===me)continue
+    let cap=p.d
+    for(const q of result)if(p!==q){const dist=Math.hypot(q.x-p.x,q.y-p.y);cap=Math.min(cap,q.u===me?2*dist-q.d:dist)}
+    p.d=Math.max(.1,cap-gap)
+  }
+  return result
+}
+
+// Pure settings, scoring selection, scene geometry and SVG. Shared by preview,
+// export and tests; no network access and no credential fields in this schema.
+const editorPresets=[['spiral','阿基米德螺旋|Archimedean spiral'],['honeycomb','蜂巢六边形|Honeycomb'],['grid','方阵网格|Grid'],['rose','玫瑰花瓣|Rose petals'],['ellipses','多椭圆轨道|Elliptical orbits'],['tree','树形层级|Hierarchy'],['wave','波浪|Wave'],['doubleHelix','双螺旋|Double helix'],['bubbles','有机气泡簇|Organic bubbles']]
+// [key, bilingual label, input type, default, min/options, max, step, applicable layouts]
+const editorGroups=[
+ ['背景与画布|Background & canvas',[
+  ['background','背景方式|Background','select','solid','solid:纯色|Solid;linear:线性渐变|Linear gradient;radial:径向渐变|Radial gradient'],
+  ['color','背景色 / HEX|Background / HEX','color','#ffffff'],['color2','渐变第二色|Second colour','color','#dddddd'],['gradientAngle','渐变角度|Gradient angle','range',45,0,360,1],
+  ['backgroundImage','本地背景图（最大 8 MB）|Local image (max 8 MB)','image',''],['imageFit','背景图适配|Image fit','select','cover','cover:铺满|Cover;contain:完整显示|Contain'],['imageScale','背景图缩放 %|Image scale %','range',100,25,250,1],['imageX','背景图水平 %|Image X %','range',50,0,100,1],['imageY','背景图垂直 %|Image Y %','range',50,0,100,1],['imageOpacity','背景图不透明度 %|Image opacity %','range',100,0,100,1],
+  ['texture','纹理|Texture','select','none','none:无|None;dots:点阵|Dots;grid:细网格|Grid;grain:纸张颗粒|Grain'],['textureDensity','纹理间距|Texture spacing','range',16,4,40,1],['textureOpacity','纹理强度 %|Texture strength %','range',12,0,60,1],
+  ['ratio','画布比例|Aspect ratio','select','square','square:正方形 1:1|Square 1:1;landscape:横版 3:2|Landscape 3:2;portrait:竖版 2:3|Portrait 2:3'],['padding','边缘留白|Outer margin','range',16,0,100,1]
+ ]],
+ ['几何与头像|Geometry & avatars',[
+  ['ringGap','环间距增量 %|Ring spacing delta %','range',0,-35,100,1],['diameter','头像直径（0 自动，上限受防重叠约束）|Avatar size (0 auto, collision-capped)','range',0,0,180,1],['centerDiameter','中心头像直径（0 自动）|Self size (0 auto)','range',0,0,240,1],['rotation','起始角度|Rotation','range',0,-180,180,1],['scale','整体缩放 %|Composition scale %','range',100,25,150,1],['offsetX','整体水平偏移|Composition X','range',0,-200,200,1],['offsetY','整体垂直偏移|Composition Y','range',0,-200,200,1],['showSelf','显示中心头像|Show self','checkbox',true],['guides','显示参考圆环线（随图导出）|Guide rings (included in export)','checkbox',false],
+  ['shape','头像形状|Avatar shape','select','circle','circle:圆形|Circle;rounded:圆角方形|Rounded square;square:方形|Square'],['borderColor','头像描边颜色|Avatar border','color','#ffffff'],['borderWidth','描边粗细|Border width','range',0,0,8,.5],['avatarOpacity','头像不透明度 %|Avatar opacity %','range',100,0,100,1],['sizeBy','头像大小依据|Size by','select','uniform','uniform:统一大小|Uniform;rank:排名递减|Rank;score:得分递减|Score'],['minRatio','最小头像比例 %|Minimum size %','range',40,15,100,1],
+  ['ringCount','环数（0 自动）|Ring count (0 auto)','range',0,0,8,1,'rings'],['capacities','各环人数（逗号分隔，剩余自动补环）|Ring capacities (comma-separated)','text','','',null,null,'rings'],['ellipse','椭圆扁率|Ellipse ratio','range',.6,.2,1,.05,'ellipses'],['tilt','轨道倾角|Orbit tilt','range',0,-180,180,1,'ellipses'],['turns','曲线圈数|Curve turns','range',3,1,8,.25,'spiral,wave,doubleHelix'],['clockwise','顺时针螺旋|Clockwise spiral','checkbox',true,null,null,null,'spiral'],['petals','花瓣数|Petals','range',5,2,12,1,'rose'],['columns','网格列数（0 自动）|Columns (0 auto)','range',0,0,16,1,'grid,honeycomb'],['branches','树形分支数|Branches','range',3,2,6,1,'tree'],['seed','固定随机种子|Random seed','range',1,1,100,1,'bubbles'],['drag','允许拖拽头像（方向键微调）|Drag avatars (arrow keys to nudge)','checkbox',false]
+ ]],
+ ['用户名与排名|Labels & ranks',[
+  ['labelPosition','用户名位置|Label position','select','bottom','bottom:头像下方|Below;top:头像上方|Above;center:头像中部|Centre;left:头像左侧|Left;right:头像右侧|Right'],['labelLayer','用户名图层|Label layer','select','above','above:在头像上方|Above avatars;below:在头像下方|Behind avatars'],['labelSize','用户名字号|Label font size','range',11,6,28,1],['labelColor','文字颜色|Text colour','color','#222222'],['labelBold','粗体用户名|Bold labels','checkbox',false],['labelBackground','标签底色|Label background','color','#ffffff'],['labelOpacity','标签底色不透明度 %|Label background opacity %','range',85,0,100,1],['labelX','标签横向偏移|Label offset X','range',0,-80,80,1],['labelY','标签纵向偏移|Label offset Y','range',0,-80,80,1],['labelWidth','标签最大宽度|Maximum label width','range',100,30,220,1],['atPrefix','显示 @ 前缀|Show @ prefix','checkbox',true],['labelScope','标签显示范围|Label scope','select','all','all:全部成员|All;top:仅前 N 名|Top N;pinned:仅固定成员|Pinned only'],['labelTop','标签前 N 名|Label top N','range',10,1,100,1],['selfLabel','显示自己用户名|Show self label','checkbox',true],['avoidLabels','标签避让（拥挤时隐藏）|Avoid overlaps (hide if crowded)','checkbox',false],
+  ['showRank','显示排名序号|Show rank badges','checkbox',false],['rankPosition','排名位置|Rank position','select','top-right','top-right:右上|Top right;top-left:左上|Top left;bottom-right:右下|Bottom right;bottom-left:左下|Bottom left'],['rankSize','排名徽章大小|Rank badge size','range',18,10,36,1],['rankPrefix','排名前缀|Rank prefix','select','#','#:井号 #|Hash #;none:无|None'],['rankColor','排名徽章底色|Rank badge colour','color','#20201e'],['podiumColor','前三名强调色|Top 3 colour','color','#a67823'],['metric','附加数据标签|Metric label','select','none','none:无|None;count:互动次数|Interactions;points:得分|Score']
+ ]],
+ ['数据筛选与排名|Data & ranking',[
+  ['reply','计入回复|Include replies','checkbox',true],['mention','计入提及|Include mentions','checkbox',true],['quote','计入引用|Include quotes','checkbox',true],['repost','计入转发|Include reposts','checkbox',true],['days','时间范围（仅已读取数据）|Range (loaded data only)','select','all','all:全部已读取|All loaded;7:最近 7 天|Last 7 days;30:最近 30 天|Last 30 days;90:最近 90 天|Last 90 days;custom:自定义日期|Custom dates'],['from','起始日期（本地时间）|From (local time)','date',''],['to','结束日期（本地时间）|To (local time)','date',''],['ranking','排名依据（原计分不变）|Rank by (original score unchanged)','select','points','points:原加权得分|Original weighted score;count:互动次数|Interaction count;reply:回复信号得分|Reply signal;mention:提及信号得分|Mention signal;quote:引用信号得分|Quote signal;repost:转发信号得分|Repost signal']
+ ]],
+ ['海报文字|Poster text',[
+  ['title','标题|Title','text',''],['subtitle','副标题|Subtitle','text',''],['signature','署名|Signature','text',''],['showDate','显示导出日期|Show date','checkbox',false],['showCount','显示圈内人数|Show people count','checkbox',false]
+ ]],
+ ['导出|Export',[
+  ['exportScale','导出倍数|Export scale','select','4','1:1×;2:2×;3:3×;4:4×'],['format','图片格式|Image format','select','png','png:PNG;jpeg:JPG;webp:WebP'],['quality','JPG / WebP 质量 %|JPG / WebP quality %','range',92,40,100,1],['transparent','透明背景（PNG / WebP）|Transparent (PNG / WebP)','checkbox',false],['exportLabels','导出附带标签（仍遵循显隐设置）|Include visible labels','checkbox',true]
+ ]]
+]
+const editorFields=editorGroups.flatMap(g=>g[1])
+function editorDefaults(){return Object.fromEntries(editorFields.map(f=>[f[0],f[3]]))}
+function sanitizeEditor(input){
+  const out=editorDefaults();if(!input||typeof input!=='object')return out
+  for(const [key,,type,def,min,max,step] of editorFields){
+    const v=input[key];if(v===undefined)continue
+    if(type==='checkbox'){if(typeof v==='boolean')out[key]=v}
+    else if(type==='range'){if(Number.isFinite(+v)){const value=Math.min(max,Math.max(min,+v));out[key]=+(min+Math.round((value-min)/step)*step).toFixed(4)}}
+    else if(type==='select'){if(min.split(';').some(s=>s.split(':')[0]===String(v)))out[key]=String(v)}
+    else if(type==='color'){if(/^#[\da-f]{6}$/i.test(v))out[key]=v}
+    else if(type==='image'){if(typeof v==='string'&&v.length<12000000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v))out[key]=v}
+    else if(typeof v==='string')out[key]=v.slice(0,key==='capacities'?100:180)
+  }
+  return out
+}
+function editorScore(users,events,o,{now=Date.now(),safe=true,selfId}={}){
+  const from=o.days==='custom'&&o.from?new Date(o.from+'T00:00:00').getTime():o.days!=='all'&&o.days!=='custom'?now-Number(o.days)*86400000:-Infinity
+  const to=o.days==='custom'&&o.to?new Date(o.to+'T23:59:59.999').getTime():now
+  const filtered=events.filter(e=>o[e.type]&&e.date>=from&&e.date<=to)
+  const scored=scoreInteractions(users,filtered,{now,safe,selfId})
+  const metric=u=>o.ranking==='count'?u.count:o.ranking==='points'?u.points:u.signals?.[o.ranking]||0
+  return scored.sort((a,b)=>metric(b)-metric(a)||b.points-a.points||String(a.id).localeCompare(String(b.id))).map((u,i)=>({...u,rank:i+1}))
+}
+function editorScene(me,people,size,kind,gap,o,manual={}){
+  const width=o.ratio==='landscape'?900:600,height=o.ratio==='portrait'?900:600
+  const top=o.title||o.subtitle?85:0,bottom=o.signature||o.showDate||o.showCount?45:0
+  const available=Math.max(100,Math.min(width-2*o.padding,height-top-bottom-2*o.padding)),factor=available/600*o.scale/100
+  const positions=minimalLayout(me,people,size,kind,gap,o).map(p=>{
+    const d=p.d*factor,x=width/2+(p.x-300)*factor+o.offsetX,y=(height+top-bottom)/2+(p.y-300)*factor+o.offsetY
+    const stored=Object.hasOwn(manual,p.u.id)?manual[p.u.id]:null,override=stored&&Number.isFinite(stored.x)&&Number.isFinite(stored.y)?stored:null
+    // Manual positions are normalized to the canvas and intentionally allow overlap.
+    return {...p,d,x:Math.max(d/2,Math.min(width-d/2,override?override.x*width:x)),y:Math.max(top+d/2,Math.min(height-bottom-d/2,override?override.y*height:y)),self:p.u.id===me.id}
+  })
+  return {width,height,positions,count:people.length,top,bottom}
+}
+const svgEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
+function editorSvg(scene,o,{names=false,pins=[],exporting=false,sources={}}={}){
+  const {width:w,height:h,positions}=scene,E=svgEscape
+  const rect=(x,y,width,height,fill,extra='')=>`<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${E(fill)}" ${extra}/>`
+  const text=(x,y,str,size,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" ${extra}>${E(str)}</text>`
+  const transparent=exporting&&o.transparent&&o.format!=='jpeg'
+  let defs='',background='',avatars='',labels='',badges=''
+  const rad=o.gradientAngle*Math.PI/180,dx=Math.cos(rad)*50,dy=Math.sin(rad)*50
+  defs+=`<linearGradient id="bg" x1="${50-dx}%" y1="${50-dy}%" x2="${50+dx}%" y2="${50+dy}%"><stop stop-color="${o.color}"/><stop offset="1" stop-color="${o.color2}"/></linearGradient><radialGradient id="rad"><stop stop-color="${o.color}"/><stop offset="1" stop-color="${o.color2}"/></radialGradient>`
+  if(!transparent){
+    background+=rect(0,0,w,h,o.background==='solid'?o.color:o.background==='linear'?'url(#bg)':'url(#rad)')
+    if(o.backgroundImage){
+      const iw=w*o.imageScale/100,ih=h*o.imageScale/100
+      background+=`<image href="${E(o.backgroundImage)}" x="${(w-iw)/2+(o.imageX-50)*w/100}" y="${(h-ih)/2+(o.imageY-50)*h/100}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid ${o.imageFit==='cover'?'slice':'meet'}" opacity="${o.imageOpacity/100}"/>`
+    }
+    if(o.texture!=='none'){
+      const d=o.textureDensity
+      let marks=o.texture==='grid'?`<path d="M${d} 0H0V${d}" fill="none" stroke="#222" stroke-width=".5"/>`:o.texture==='dots'?'<circle cx="1" cy="1" r=".8" fill="#222"/>':Array.from({length:12},(_,i)=>`<circle cx="${(i*7.13)%d}" cy="${(i*i*3.77)%d}" r=".45" fill="#222"/>`).join('')
+      defs+=`<pattern id="texture" width="${d}" height="${d}" patternUnits="userSpaceOnUse">${marks}</pattern>`
+      background+=rect(0,0,w,h,'url(#texture)',`opacity="${o.textureOpacity/100}"`)
+    }
+  }
+  if(o.guides)for(const r of [100,180,260])background+=`<circle cx="${w/2+o.offsetX}" cy="${(h+scene.top-scene.bottom)/2+o.offsetY}" r="${r*Math.min(w-2*o.padding,h-scene.top-scene.bottom-2*o.padding)/600*o.scale/100}" fill="none" stroke="${o.labelColor}" opacity=".2" stroke-width=".7"/>`
+  const occupied=[]
+  for(const [i,p] of positions.entries()){
+    const {x,y,d,u,self}=p,left=x-d/2,top=y-d/2,r=o.shape==='circle'?d/2:o.shape==='rounded'?d*.18:0
+    defs+=`<clipPath id="avatar${i}">${rect(left,top,d,d,'white',`rx="${r}"`)}</clipPath>`
+    const src=sources[u.id]||u.src
+    avatars+=`<g opacity="${o.avatarOpacity/100}">${rect(left,top,d,d,'#ddd',`rx="${r}"`)}${src?`<image href="${E(src)}" x="${left}" y="${top}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar${i})"/>`:text(x,y+d*.14,(u.username||'?')[0].toUpperCase(),d*.4,'text-anchor="middle" fill="#222"')}${o.borderWidth?rect(left,top,d,d,'none',`rx="${r}" stroke="${o.borderColor}" stroke-width="${o.borderWidth}"`):''}</g>`
+    const visible=(self?o.selfLabel:o.labelScope==='all'||o.labelScope==='top'&&u.rank<=o.labelTop||o.labelScope==='pinned'&&pins.includes(u.id))
+    const drawLabels=!exporting||o.exportLabels
+    if(drawLabels&&names&&visible){
+      const maxChars=Math.max(2,Math.floor((o.labelWidth-8)/(o.labelSize*.61)))
+      let name=(o.atPrefix?'@':'')+u.username
+      if(name.length>maxChars)name=name.slice(0,maxChars-1)+'…'
+      const bw=Math.min(o.labelWidth,name.length*o.labelSize*.61+8),bh=o.labelSize+8
+      let lx=x-bw/2+o.labelX,ly=(o.labelPosition==='top'?top-bh-3:o.labelPosition==='center'?y-bh/2:y+d/2+3)+o.labelY
+      if(o.labelPosition==='left'){lx=left-bw-3+o.labelX;ly=y-bh/2+o.labelY}
+      if(o.labelPosition==='right'){lx=x+d/2+3+o.labelX;ly=y-bh/2+o.labelY}
+      const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y
+      let box
+      for(const shift of o.avoidLabels?[0,bh+2,-bh-2,2*(bh+2),-2*(bh+2)]:[0]){
+        const candidate={x:Math.max(0,Math.min(w-bw,lx)),y:Math.max(0,Math.min(h-bh,ly+shift)),w:bw,h:bh}
+        if(!o.avoidLabels||!occupied.some(b=>overlap(candidate,b))){box=candidate;break}
+      }
+      if(box){occupied.push(box);labels+=`<g data-label="${E(u.id)}">${rect(box.x,box.y,bw,bh,o.labelBackground,`rx="2" opacity="${o.labelOpacity/100}"`)}${text(box.x+bw/2,box.y+o.labelSize+2,name,o.labelSize,`text-anchor="middle" fill="${o.labelColor}" font-weight="${o.labelBold?700:400}"`)}</g>`}
+    }
+    if(drawLabels&&!self&&o.showRank){
+      const rr=o.rankSize/2,bx=x+(o.rankPosition.endsWith('right')?1:-1)*d*.36,by=y+(o.rankPosition.startsWith('bottom')?1:-1)*d*.36
+      const label=(o.rankPrefix==='none'?'':o.rankPrefix)+u.rank
+      badges+=`<g data-rank="${u.rank}"><circle cx="${bx}" cy="${by}" r="${rr}" fill="${u.rank<=3?o.podiumColor:o.rankColor}"/>${text(bx,by+rr*.32,label,Math.min(rr,rr*2/Math.max(2,label.length)*1.5),'text-anchor="middle" fill="white"')}</g>`
+    }
+    if(drawLabels&&!self&&o.metric!=='none')badges+=text(x,y+d/2+o.labelSize+24,o.metric==='count'?`${u.count}`:Number(u.points||0).toFixed(1),o.labelSize,`text-anchor="middle" fill="${o.labelColor}"`)
+  }
+  const poster=text(w/2,36,o.title,25,`text-anchor="middle" fill="${o.labelColor}" font-weight="600"`)+text(w/2,62,o.subtitle,12,`text-anchor="middle" fill="${o.labelColor}"`)+text(w/2,h-18,[o.signature,o.showDate?new Date().toLocaleDateString('sv-SE'):'',o.showCount?`${scene.count} people`:''].filter(Boolean).join(' · '),11,`text-anchor="middle" fill="${o.labelColor}"`)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, sans-serif"><defs>${defs}</defs>${background}${o.labelLayer==='below'?labels:''}${avatars}${o.labelLayer==='above'?labels:''}${badges}${poster}</svg>`
+}
+
+const $=s=>document.querySelector(s), el=(tag,cls='')=>Object.assign(document.createElement(tag),{className:cls})
+const paths={upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',download:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',undo:'M3 11h11q7 0 7 7M8 6l-5 5 5 5',reset:'M3 10A9 9 0 1 1 4 17M3 4v6h6',shield:'M12 2l9 4q0 13-9 16Q3 19 3 6ZM8 12l3 3 5-6',click:'M7 7l6 15 2-6 6-2ZM3 3l1 1m5-3v2M1 9h2m11-5 2-2M4 14l-2 2',users:'M15 21v-2a6 5 0 0 0-12 0v2M9 3a4 4 0 1 0 .01 0M16 4q6 3 0 7m1 4q5 1 5 6',sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M6 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6',x:'M5 5l14 14M5 19 19 5'}
+const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+$('#logo').innerHTML=Array.from({length:8},(_,i)=>`<circle cx="20" cy="5.7" r="4.6" transform="rotate(${i*45} 20 20)"/>`).join('')+'<circle cx="20" cy="20" r="7"/>'
+function initialTile(name,self=false){
+  const gray=210+[...name].reduce((sum,c)=>sum+c.charCodeAt(0),0)%35
+  const letter=svgEscape((name[0]||'?').toUpperCase())
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100"><rect width="100" height="100" fill="${self?'#111':'rgb('+gray+','+gray+','+gray+')'}"/><text x="50" y="67" font-family="Arial" font-size="48" fill="${self?'white':'#222'}" text-anchor="middle">${letter}</text></svg>`)
+}
+let en=false,mode='demo',size=50,bg='#ffffff',historyStack=[],prefs,ranked=[],layout=[],active, timer, coverage=null,replyState=null
+const t=s=>s.split('|')[+en]||s.split('|')[0], text=(sel,s)=>$(sel).textContent=t(s)
+const action=(s,fn)=>{const b=el('button');b.textContent=t(s);b.onclick=fn;return b}
+const modal=$('dialog'),body=$('article')
+function show(title,message=''){text('h2',title);body.textContent=t(message);modal.showModal()}
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+function notify(msg){text('#toast',msg);$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,3100)}
+const demo={me:{id:'demo',username:'mycircle',src:initialTile('M',true)},users:[],events:[]}
+const handles='Milo Luna Noah Yuki Finn Momo Olive Leo Nora Max Coco Kiki Aki Hugo Mia Taro Lin Rain Ren Pico Maya June Tom Rui Chris Sky Zen Mio Haku Felix Rina Eva Sora MiloCat Theo Lisa Zoe Kai Sol Woody Yuna Ron Ray Bell May Neo Nico Vivi Joy Allen Wing Nana Robin Candy Jean Axel Reed Mo Alex Ben Neil Uma Yuri Cherry Dean Rick Lucy Lynn Wendy Andy Evaa Eden Hazel Layla Ash Pine Hope Summer Jade Ari'.split(' ')
+handles.forEach((username,i)=>{
+  const id='d'+i;demo.users.push({id,username,src:initialTile(username)})
+  for(let j=0;j<82-i;j++)demo.events.push({id,type:i===14?'reply':['reply','mention','repost','quote'][j%4],date:Date.now()-86400000*(i===14?0:j%13)})
+})
+try{localStorage.removeItem('circle:creds')}catch{}
+let signedIn=false
+const creds=()=>({authToken:$('#auth').value.trim(),ct0:$('#csrf').value.trim()})
+function setSession(ok){
+  signedIn=ok
+  for(const sel of ['#importer','#logout'])$(sel).hidden=!ok
+  $('#file').disabled=!ok
+  $('#connection').dataset.connected=String(ok)
+  if(!ok&&active&&mode!=='demo')load(demo,'demo')
+}
+async function checkSession(){
+  return signedIn
+}
+$('#logout').onclick=()=>{ $('#auth').value='';$('#csrf').value='';setSession(false) }
+$('#auth').oninput=$('#csrf').oninput=()=>setSession(false)
+const storageKey=()=>`circle:1:${mode}:${active.me.id}`
+function load(data,kind){
+  manualPositions={};editorHistory=[]
+  coverage=data.coverage||null;replyState=data.replyTimeline||null
+  active=data;mode=kind;historyStack=[];prefs={hidden:[],blocked:[],pins:[]}
+  try{const saved=JSON.parse(localStorage.getItem(storageKey()));if(Array.isArray(saved))prefs.blocked=saved.filter(x=>typeof x==='string')}catch{}
+  $('#search').value='';$('#filter').value='all';render()
+}
+function savePrefs(){try{localStorage.setItem(storageKey(),JSON.stringify(prefs.blocked))}catch{notify('当前浏览器无法保存排除名单|Storage unavailable')}}
+function edit(fn){historyStack.push(structuredClone(prefs));fn();savePrefs();render();modal.close()}
+$('#undo').onclick=()=>{if(!historyStack.length)return;prefs=historyStack.pop();savePrefs();render()}
+$('#reset').onclick=()=>edit(()=>{prefs.hidden=[];prefs.pins=[]})
+function score(){
+  const scored=editorScore(active.users,active.events,editorOptions,{safe:$('#safe').checked,selfId:active.me.id})
+  const priority=u=>prefs.pins.includes(u.id)?prefs.pins.indexOf(u.id):Infinity
+  return scored.sort((a,b)=>priority(a)-priority(b)||a.rank-b.rank)
+}
+const excluded=id=>prefs.hidden.includes(id)||prefs.blocked.includes(id)
+function inspect(u){
+  const id=u.id,pin=prefs.pins.includes(id)
+  show('@'+u.username);if(u.src)body.append(Object.assign(el('img'),{src:u.src}))
+  const add=(title,fn)=>body.append(action(title,()=>edit(fn)))
+  const remove=key=>prefs[key]=prefs[key].filter(x=>x!==id)
+  body.append(`${t('互动|Interactions')} ${u.count}　·　${t('得分|Score')} ${+u.points.toFixed(1)}`)
+  if(excluded(id))add('恢复成员|Restore',()=>{remove('hidden');remove('blocked')})
+  else{
+    add('从本次互动圈移除|Remove from this circle',()=>{remove('pins');prefs.hidden.push(id)})
+    add('永久排除（此浏览器）|Always hide in this browser',()=>{remove('pins');prefs.blocked.push(id)})
+    add(pin?'取消固定|Unpin':'固定到内圈|Pin to inner ring',()=>{if(pin)remove('pins');else{prefs.pins.unshift(id);prefs.pins.length=Math.min(8,prefs.pins.length)}})
+  }
+}
+function memberList(){
+  const list=$('#list');list.replaceChildren()
+  for(const u of ranked){
+    if(!u.username.toLowerCase().includes($('#search').value.toLowerCase().replace(/^@/,'')))continue
+    if($('#filter').value==='hidden'&&!excluded(u.id))continue
+    const b=action('@'+u.username,()=>inspect(u));b.className='person'
+    if(u.src)b.prepend(Object.assign(el('img'),{src:u.src}))
+    const status=el('span');status.textContent=t(prefs.blocked.includes(u.id)?'已排除|Excluded':prefs.hidden.includes(u.id)?'已移除|Removed':prefs.pins.includes(u.id)?'已固定|Pinned':`${u.count} 次|${u.count} events`);b.append(status);list.append(b)
+  }
+  if(!list.children.length)text('#list','没有匹配的成员|No matches')
+}
+const palette=['#ffffff','#f3f3f3','#dddddd','#777777','#333333','#111111']
+function render(){
+  $('#sample-note').hidden=mode!=='demo'
+  const label=mode==='demo'?'示例数据|Demo':mode==='file'?'本地导入|Imported':'@'+active.me.username
+  text('#source',label)
+  if(coverage)applyCoverage(coverage)
+  $('#coverage').hidden=!replyState
+  if(replyState){
+    const pages=active.pages
+    const info=replyState.status==='ok'?'回复时间线已读取|Reply timeline read':replyState.status==='empty'?'回复时间线为空，结果可能不完整|Reply timeline empty; results may be incomplete':'回复读取失败，结果不完整|Replies failed; incomplete results'
+    text('#coverage',info)
+    if(pages)$('#coverage').textContent+=t(` · 帖子 ${pages.tweets} 页 / 含回复 ${pages.replies} 页| · Posts ${pages.tweets} pages / replies ${pages.replies} pages`)+(pages.stoppedBy?' · '+pages.stoppedBy:'')
+  }
+  $('#undo').disabled=!historyStack.length;$('#reset').disabled=!prefs.hidden.length&&!prefs.pins.length
+  ranked=score();memberList()
+  const shown=ranked.filter(u=>!excluded(u.id)).slice(0,size)
+  $('#portrait-count').textContent=shown.length
+  const orbit=$('#orbit');orbit.replaceChildren();$('#stage').style.backgroundColor='transparent'
+  const gap=+$('#gap').value;text('#px',gap+' px')
+  const choices=(sel,items,val,set)=>$(sel).replaceChildren(...items.map(v=>{
+    const color=sel==='#colors',b=action(color?'':String(v),()=>{set(v);render()});b.className=v===val?'on':'';b.setAttribute('aria-label',color?v:t(`${v} 人|${v} people`));b.setAttribute('aria-pressed',v===val);if(color)b.style.background=v;return b
+  }))
+  choices('#sizes',[8,16,24,36,50,75,100],size,v=>{pushEditorHistory();size=v;manualPositions={}});choices('#colors',palette,bg,v=>{pushEditorHistory();bg=v;editorOptions.color=v;syncEditorControls()})
+  const kind=$('#layout').value
+  $('#legend').hidden=kind!=='rays'
+  renderEditorScene(shown,kind,gap)
+}
+function translate(){
+  document.documentElement.lang=en?'en':'zh-CN'
+  for(const node of document.querySelectorAll('[data-i],[data-t]')){
+    const {i,t:label}=node.dataset
+    node.innerHTML=(i?icon(i):'')+(label?t(label):node.id==='lang'?(en?'中文':'EN'):'')
+  }
+  $('#filter').replaceChildren(new Option(t('全部候选成员|All candidates'),'all'),new Option(t('已移除和永久排除|Hidden and excluded'),'hidden'))
+  $('#search').placeholder=t('搜索用户名|Search username')
+}
+$('#lang').onclick=()=>{en=!en;translate();render()}
+for(const id of ['settings','members'])$('#'+id).onclick=()=>{
+  const open=$('#'+id).getAttribute('aria-expanded')!=='true'
+  for(const [button,panel] of [['settings','options'],['members','manage']]){
+    const visible=open&&id===button
+    $('#'+panel).hidden=!visible;$('#'+button).setAttribute('aria-expanded',visible)
+  }
+}
+$('#filter').onchange=$('#search').oninput=memberList
+const valid=name=>typeof name==='string'&&/^\w{1,15}$/.test(name)
+function normalize(raw,kind){
+  const clean=u=>{
+    if(!valid(u.username)||!u.id)throw Error()
+    const src=kind==='live'&&u.avatar?'/api/avatar?url='+encodeURIComponent(u.avatar):undefined
+    return {id:String(u.id),username:u.username,src}
+  }
+  const me=clean(raw.me),users=raw.users.map(clean),ids=new Set(users.map(u=>u.id))
+  const events=raw.events.map(e=>({id:String(e.id),type:e.type,date:new Date(e.date).getTime(),tweetId:e.tweetId?String(e.tweetId):undefined})).filter(e=>Number.isFinite(e.date)&&ids.has(e.id)&&e.id!==me.id&&['reply','mention','repost','quote'].includes(e.type))
+  if(!events.length)throw Error('empty')
+  load({me,users,events,coverage:raw.coverage,pages:raw.pages,replyTimeline:raw.replyTimeline},kind);$('#name').value=me.username
+}
+function applyCoverage(c){
+  if(!c)return
+  const count=(n,zh,one,many)=>`${n} ${en?(n===1?one:many):zh}`
+  const parts=[count(c.tweets,'帖','post','posts')]
+  if(c.replies)parts.push(count(c.replies,'回复','reply','replies'))
+  if(c.mentions)parts.push(count(c.mentions,'提及','mention','mentions'))
+  if(c.quotes)parts.push(count(c.quotes,'引用','quote','quotes'))
+  if(c.reposts)parts.push(count(c.reposts,'转发','repost','reposts'))
+  $('#source').textContent='@'+active.me.username+' · '+parts.join(' · ')
+  coverage=c
+}
+$('form').onsubmit=async e=>{
+  e.preventDefault();const name=$('#name').value.replace(/^@/,'');if(!valid(name))return
+  const credentials=creds()
+  if(!credentials.authToken||!credentials.ct0)return
+  const btn=$('#go'),label=btn.innerHTML;btn.disabled=true;btn.textContent=t('读取中…|Reading…');$('#importer').disabled=true
+  try{
+    const r=await fetch('/api/circle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,...credentials}),cache:'no-store'})
+    if(r.status===401){setSession(false);notify('登录已过期|Session expired');return}
+    if(r.status===403){show('无法读取|Access denied','请检查应用权限或账号可见性。|Check app permissions or account visibility.');return}
+    const j=await r.json().catch(()=>({}))
+    if(!r.ok){
+      const msg={400:'用户名格式不正确|Invalid username',404:'找不到该账号|Account not found',429:'请求过于频繁，请稍后再试|Rate limited. Try again later.',502:'X 接口暂时不可用|X is unavailable right now'}
+      show('无法生成|Cannot generate',j.error||msg[r.status]||'无法连接 X，请稍后再试|X is unavailable');return
+    }
+    normalize(j,'live');setSession(true)
+  }catch(err){show('无法生成|Cannot generate',err.message==='empty'?'未找到可用互动|No interactions found':'请使用本地服务查询，或导入 tweets.js。|Use the local server or import tweets.js.')}
+  finally{btn.innerHTML=label;btn.disabled=false;$('#importer').disabled=false}
+}
+function archive(rows){
+  const username=$('#name').value.replace(/^@/,'');if(!valid(username))throw Error('name')
+  const users=new Map(),events=[]
+  for(const {tweet:p} of rows){
+    if(!p)continue
+    const seen=new Set(),add=(id,name,type)=>{
+      if(!id||seen.has(id)||!valid(name)||name.toLowerCase()===username.toLowerCase())return
+      seen.add(id);users.set(id,{id,username:name});events.push({id,type,date:p.created_at,tweetId:p.id_str||p.id})
+    }
+    add(p.in_reply_to_user_id_str,p.in_reply_to_screen_name,'reply')
+    const rt=/^RT @(\w+):/i.exec(p.full_text)?.[1]
+    for(const m of p.entities?.user_mentions||[])if(!rt||rt===m.screen_name)add(m.id_str,m.screen_name,rt?'repost':'mention')
+  }
+  return {me:{id:username.toLowerCase(),username},users:[...users.values()],events}
+}
+$('#importer').onclick=()=>{if(signedIn)$('#file').click()}
+$('#file').onchange=async e=>{
+  if(!signedIn||!await checkSession())return
+  const file=e.target.files[0];if(!file)return;e.target.value=''
+  try{
+    const raw=JSON.parse((await file.text()).trim().replace(/^window\.YTD\.tweets?\.part\d+\s*=\s*/,'').replace(/;$/,''))
+    normalize(Array.isArray(raw)?archive(raw):raw,'file')
+  }catch(err){show('导入失败|Import failed',err.message==='name'?'请先填写自己的 X 用户名，再选择 tweets.js。|Enter your X username before importing tweets.js.':'请选择含有效互动的 tweets.js 或 MyCircle JSON 文件。|Choose tweets.js or MyCircle JSON with interactions.')}
+}
+// Editor startup follows in editor.js after all shared handlers exist.
+if(location.search==='?login=failed'){notify('登录失败，请检查配置后重试|Sign-in failed');history.replaceState(null,'','/')}
+
+let editorOptions=editorDefaults(),manualPositions={},currentScene=null,editorHistory=[],editorReady=false,editorLast=null
+const configKey='circle:visual:v1'
+function editorSnapshot(){return {version:1,options:structuredClone(editorOptions),layout:$('#layout').value,size,gap:+$('#gap').value,names:$('#names').checked,safe:$('#safe').checked}}
+function rememberEditor(){editorLast={...editorSnapshot(),manual:structuredClone(manualPositions)}}
+function pushEditorHistory(){if(editorReady){editorHistory.push(structuredClone(editorLast));if(editorHistory.length>60)editorHistory.shift()}}
+function applyEditorConfig(raw,{manual=false}={}){
+  if(!raw||raw.version!==1||!raw.options||typeof raw.options!=='object')throw Error('Invalid config')
+  const preset=[...$('#layout').options].some(o=>o.value===raw.layout)?raw.layout:'rings'
+  editorOptions=sanitizeEditor(raw.options);bg=editorOptions.color
+  $('#layout').value=preset;size=[8,16,24,36,50,75,100].includes(raw.size)?raw.size:50
+  $('#gap').value=Number.isFinite(+raw.gap)?Math.max(0,Math.min(14,+raw.gap)):5
+  $('#names').checked=raw.names===true;$('#safe').checked=raw.safe!==false
+  manualPositions=manual?raw.manual||{}:{}
+  syncEditorControls();render()
+}
+function syncEditorControls(){
+  for(const [key,,type] of editorFields){
+    const input=$('#ed-'+key);if(!input)continue
+    if(type==='checkbox')input.checked=editorOptions[key]
+    else if(type!=='image')input.value=editorOptions[key]
+    const output=$('#out-'+key);if(output)output.textContent=editorOptions[key]
+    const hex=$('#hex-'+key);if(hex)hex.value=editorOptions[key]
+  }
+  updateEditorVisibility()
+}
+function updateEditorVisibility(){
+  const kind=$('#layout').value
+  for(const [key,,,,,,,kinds] of editorFields){
+    const row=$('#row-'+key);if(!row)continue
+    row.hidden=!!kinds&&!kinds.split(',').includes(kind)
+    if(key==='from'||key==='to')row.hidden=editorOptions.days!=='custom'
+    if(key==='quality')row.hidden=editorOptions.format==='png'
+    if(key==='transparent')row.hidden=editorOptions.format==='jpeg'
+    if(key==='color2')row.hidden=editorOptions.background==='solid'
+    if(key==='gradientAngle')row.hidden=editorOptions.background!=='linear'
+    if(['imageFit','imageScale','imageX','imageY','imageOpacity'].includes(key))row.hidden=!editorOptions.backgroundImage
+    if(key==='textureDensity'||key==='textureOpacity')row.hidden=editorOptions.texture==='none'
+  }
+  if($('#editor-image-note'))$('#editor-image-note').textContent=t(editorOptions.backgroundImage?'已载入本地图片|Local image loaded':'未选择图片|No image selected')
+  $('#editor-undo').disabled=!editorHistory.length
+  $('#editor-auto').disabled=!Object.keys(manualPositions).length
+  $('#editor-export-info').textContent=t('透明导出会去掉底色、背景图和纹理；JPG 始终保留背景。缩放或拖动可有意产生重叠。|Transparent export omits background, image and texture. JPG always has a background. Scaling or dragging may intentionally overlap avatars.')
+  const badDates=editorOptions.days==='custom'&&editorOptions.from&&editorOptions.to&&editorOptions.from>editorOptions.to
+  $('#editor-data-note').textContent=t(badDates?'起始日期晚于结束日期，请调整（当前无结果）。|Start date is after end date; no results.':'筛选只作用于已读取的互动，不追加请求；排名依据改变排序，不改原加权公式。手动直径是上限，拥挤时会自动缩小。|Filters use loaded events only; ranking changes order, not the weighted formula. Avatar diameter is a cap; crowded layouts shrink it.')
+}
+function downloadEditorBlob(blob,name){
+  const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+function renderEditorScene(shown,kind,gap){
+  currentScene=editorScene(active.me,shown,size,kind,gap,editorOptions,manualPositions);layout=currentScene.positions
+  const {width,height}=currentScene,orbit=$('#orbit'),stage=$('#stage'),sources={}
+  for(const p of layout)sources[p.u.id]=p.u.src||initialTile(p.u.username,p.self)
+  const svg=()=>editorSvg(currentScene,editorOptions,{names:$('#names').checked,pins:prefs.pins,sources})
+  stage.style.aspectRatio=`${width} / ${height}`
+  orbit.innerHTML=svg();orbit.classList.add('editor-orbit')
+  layout.forEach(p=>{
+    const {u,x,y,d,self}=p,b=el(self?'div':'button',self?'face self':'face')
+    b.title='@'+u.username;b.setAttribute('aria-label',b.title);b.dataset.id=u.id
+    Object.assign(b.style,{left:x/width*100+'%',top:y/height*100+'%',width:d/width*100+'%',height:d/height*100+'%',borderRadius:editorOptions.shape==='circle'?'50%':editorOptions.shape==='rounded'?'18%':'0'})
+    const img=el('img');img.alt='';img.draggable=false;img.src=sources[u.id]
+    img.onerror=()=>{img.onerror=null;img.src=initialTile(u.username,self);sources[u.id]=img.src;if(orbit.contains(b))orbit.querySelector('svg').outerHTML=svg()};b.append(img)
+    if(!self)b.onclick=()=>{if(!b.dataset.dragged)inspect(u)}
+    if(editorOptions.drag){
+      if(self){b.tabIndex=0;b.setAttribute('role','button')}
+      b.classList.add('draggable');b.title+=t(' · 拖拽或方向键移动| · Drag or use arrow keys')
+      let start=null,moved=false
+      b.onpointerdown=e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY,px:p.x,py:p.y};moved=false;b.dataset.dragged='';b.setPointerCapture(e.pointerId)}
+      b.onpointermove=e=>{
+        if(!start)return
+        const box=orbit.getBoundingClientRect(),dx=(e.clientX-start.x)*width/box.width,dy=(e.clientY-start.y)*height/box.height
+        if(!moved&&Math.hypot(dx,dy)<3)return
+        if(!moved)pushEditorHistory();moved=true;b.dataset.dragged='true'
+        p.x=Math.max(d/2,Math.min(width-d/2,start.px+dx));p.y=Math.max(d/2,Math.min(height-d/2,start.py+dy))
+        manualPositions[u.id]={x:p.x/width,y:p.y/height}
+        b.style.left=p.x/width*100+'%';b.style.top=p.y/height*100+'%'
+        orbit.querySelector('svg').outerHTML=svg()
+      }
+      const finish=()=>{if(!start)return;start=null;if(moved){rememberEditor();updateEditorVisibility();setTimeout(()=>b.dataset.dragged='',0)}}
+      b.onpointerup=finish;b.onpointercancel=finish;b.onlostpointercapture=finish
+      b.onkeydown=e=>{
+        const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return
+        e.preventDefault();pushEditorHistory();const step=e.shiftKey?10:1
+        manualPositions[u.id]={x:(p.x+delta[0]*step)/width,y:(p.y+delta[1]*step)/height};render()
+        document.querySelector(`.face[data-id="${CSS.escape(u.id)}"]`)?.focus()
+      }
+    }
+    orbit.append(b)
+  })
+  if(!shown.length){const empty=el('div','editor-empty');empty.textContent=t('没有符合筛选条件的成员|No members match the filters');orbit.append(empty)}
+  if(editorReady){updateEditorVisibility();rememberEditor()}
+}
+function initEditor(){
+  const options=$('#options'),mount=el('div');mount.id='editor-fields'
+  const bilingual=(tag,className,copy)=>{const node=el(tag,className);node.dataset.t=copy;node.textContent=t(copy);return node}
+  const heading=el('div','settings-heading')
+  heading.append(bilingual('h2','','编辑海报|Edit portrait'),bilingual('p','','从常用调整开始，细节按需展开。|Start with the essentials. Open a section to refine.'))
+  options.prepend(heading)
+  const descriptions=['底色、材质与画幅|Colour, texture & proportions','构图、尺寸与微调|Composition, sizing & placement','文字样式与信息层级|Typography & information','互动来源与排序方式|Sources & sort order','标题、署名与日期|Title, signature & date','文件格式与输出质量|Format & output quality']
+  const subgroups={background:'底色|Colour',backgroundImage:'背景图片|Background image',texture:'纸面纹理|Texture',ratio:'画幅|Canvas',ringGap:'构图与位置|Composition',shape:'头像样式|Avatars',ringCount:'圆环与微调|Rings & adjustments',labelPosition:'用户名样式|Label style',labelScope:'显示范围|Visibility',showRank:'排名与数据|Ranks & metrics',reply:'互动来源|Sources',days:'时间与排序|Period & order',title:'文字内容|Content',showDate:'附加信息|Additional details',exportScale:'文件设置|File settings',transparent:'输出选项|Output options'}
+  for(const [index,[title,fields]] of editorGroups.entries()){
+    const details=el('details','editor-section'),summary=el('summary'),number=el('span','section-number'),copy=el('span','section-copy')
+    number.textContent=String(index+1).padStart(2,'0');number.setAttribute('aria-hidden','true')
+    copy.append(bilingual('span','section-title',title),bilingual('span','section-description',descriptions[index]))
+    summary.append(number,copy);details.append(summary)
+    const grid=el('div','editor-controls');details.append(grid)
+    let subgroup
+    for(const [key,label,type,def,min,max,step] of fields){
+      if(subgroups[key]||!subgroup){subgroup=el('fieldset','editor-subgroup');subgroup.append(bilingual('legend','',subgroups[key]||title));grid.append(subgroup)}
+      const row=el('div','editor-field');row.id='row-'+key
+      row.dataset.control=type
+      const labelEl=el('label');labelEl.htmlFor='ed-'+key
+      const parts=label.split('|').map(s=>{const match=s.match(/^(.*?)[（(](.*?)[）)]$/);return match?[match[1].trim(),match[2]]:[s,'']})
+      labelEl.append(bilingual('span','field-title',parts.map(p=>p[0]).join('|')))
+      if(parts.some(p=>p[1]))labelEl.append(bilingual('span','field-hint',parts.map(p=>p[1]).join('|')))
+      let input
+      if(type==='select'){
+        input=el('select');for(const item of min.split(';')){const split=item.indexOf(':'),value=split<0?item:item.slice(0,split),label=split<0?item:item.slice(split+1),opt=new Option(t(label),value);opt.dataset.t=label;input.append(opt)}
+      }else{input=el('input');input.type=type==='image'?'file':type;if(type==='range'){input.min=min;input.max=max;input.step=step}if(type==='text')input.maxLength=key==='capacities'?100:180}
+      input.id='ed-'+key;row.append(labelEl,input)
+      if(type==='image'){
+        input.accept='image/png,image/jpeg,image/webp';const note=el('span');note.id='editor-image-note';row.append(note)
+        const remove=action('移除背景图|Remove image',()=>{pushEditorHistory();editorOptions.backgroundImage='';input.value='';render()});remove.dataset.t='移除背景图|Remove image';remove.className='editor-small';row.append(remove)
+        input.onchange=async()=>{
+          const file=input.files[0];if(!file)return
+          try{
+            if(file.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('size/type')
+            const bitmap=await createImageBitmap(file);if(bitmap.width*bitmap.height>36000000){bitmap.close();throw Error('dimensions')}
+            const factor=Math.min(1,2400/Math.max(bitmap.width,bitmap.height)),c=el('canvas');c.width=Math.round(bitmap.width*factor);c.height=Math.round(bitmap.height*factor);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close()
+            pushEditorHistory();editorOptions.backgroundImage=c.toDataURL('image/png');render()
+          }catch{notify('图片读取失败：请选择 8 MB、3600 万像素以内的 PNG / JPG / WebP|Choose a PNG / JPG / WebP under 8 MB and 36 MP');input.value=''}
+        }
+      }else{
+        const update=()=>{
+          pushEditorHistory();editorOptions[key]=type==='checkbox'?input.checked:type==='range'?+input.value:input.value
+          if(key==='color')bg=input.value
+          if(type==='range')$('#out-'+key).textContent=input.value
+          if(type==='color')$('#hex-'+key).value=input.value
+          render()
+        }
+        input.addEventListener(type==='range'||type==='text'||type==='color'?'input':'change',update)
+        if(type==='range'){const output=el('output');output.id='out-'+key;output.htmlFor=input.id;row.append(output)}
+        if(type==='color'){
+          const hex=el('input');hex.id='hex-'+key;hex.type='text';hex.maxLength=7;hex.pattern='#[0-9a-fA-F]{6}';hex.setAttribute('aria-label',t(label)+' HEX')
+          hex.onchange=()=>{if(!/^#[0-9a-f]{6}$/i.test(hex.value)){hex.value=editorOptions[key];notify('请输入六位 HEX 色值|Enter a six-digit HEX colour');return}input.value=hex.value;update()};row.append(hex)
+        }
+      }
+      subgroup.append(row)
+    }
+    if(title.startsWith('数据')){const note=el('p');note.id='editor-data-note';details.append(note)}
+    if(title.startsWith('导出')){const note=el('p');note.id='editor-export-info';details.append(note)}
+    mount.append(details)
+  }
+  const actions=el('div','editor-actions')
+  const add=(id,title,fn)=>{const b=action(title,fn);b.id=id;b.dataset.t=title;actions.append(b)}
+  add('editor-undo','撤销参数|Undo settings',()=>{const snapshot=editorHistory.pop();if(snapshot)applyEditorConfig(snapshot,{manual:true})})
+  add('editor-reset','恢复默认参数|Reset settings',()=>{pushEditorHistory();applyEditorConfig({version:1,options:editorDefaults(),layout:'rings',size:50,gap:5,names:false,safe:true})})
+  add('editor-auto','恢复自动布局|Reset positions',()=>{pushEditorHistory();manualPositions={};render()})
+  add('editor-store','保存设置到本机|Save locally',()=>{try{localStorage.setItem(configKey,JSON.stringify(editorSnapshot()));notify('已保存视觉设置，不含凭据或互动数据|Visual settings saved without credentials or interactions')}catch{notify('保存失败，可能是图片过大或存储不可用；可导出配置文件|Storage unavailable or full; export a config instead')}})
+  add('editor-load','读取本机设置|Load saved',()=>{try{const raw=JSON.parse(localStorage.getItem(configKey));if(!raw)throw Error();pushEditorHistory();applyEditorConfig(raw);notify('已读取设置|Settings loaded')}catch{notify('没有可用的已保存设置|No valid saved settings')}})
+  add('editor-config-export','导出设置 JSON|Export config',()=>downloadEditorBlob(new Blob([JSON.stringify(editorSnapshot(),null,2)],{type:'application/json'}),'mycircle-settings.json'))
+  const configFile=el('input');configFile.type='file';configFile.accept='.json,application/json';configFile.hidden=true;configFile.id='editor-config-file'
+  add('editor-config-import','导入设置 JSON|Import config',()=>configFile.click());actions.append(configFile)
+  configFile.onchange=async()=>{try{const file=configFile.files[0];if(!file)return;if(file.size>16*1024*1024)throw Error();const raw=JSON.parse(await file.text());if(raw.version!==1||!raw.options)throw Error();pushEditorHistory();applyEditorConfig(raw);notify('设置已导入|Settings imported')}catch{notify('无法导入：不是有效的 MyCircle 设置文件|Invalid MyCircle settings file')}finally{configFile.value=''}}
+  const recovery=el('div','editor-recovery'),storage=el('div','editor-storage')
+  recovery.append(bilingual('h3','','调整管理|Adjustments'),...['editor-undo','editor-reset','editor-auto'].map(id=>actions.querySelector('#'+id)))
+  storage.append(bilingual('h3','','保存与迁移|Save & transfer'),...['editor-store','editor-load','editor-config-export','editor-config-import'].map(id=>actions.querySelector('#'+id)))
+  actions.prepend(recovery,storage)
+  options.append(mount,actions)
+  // Independent visual undo; member undo remains untouched.
+  $('#layout').onchange=()=>{pushEditorHistory();manualPositions={};render()}
+  for(const id of ['names','safe','gap']){
+    const input=$('#'+id),change=()=>{pushEditorHistory();render()}
+    if(id==='gap')input.oninput=change;else input.onchange=change
+  }
+  $('#save').onclick=exportEditor
+  syncEditorControls();editorReady=true;translate();load(demo,'demo');checkSession()
+}
+async function exportEditor(){
+  const scene=structuredClone(currentScene),o=structuredClone(editorOptions),pins=[...prefs.pins],names=$('#names').checked,user=active.me.username
+  const button=$('#save');button.disabled=true
+  try{
+    const sources={}
+    await Promise.all(scene.positions.map(async p=>{
+      const img=new Image();img.crossOrigin='anonymous';img.src=p.u.src||initialTile(p.u.username,p.self)
+      try{await img.decode();const c=el('canvas');c.width=c.height=512;const ctx=c.getContext('2d');const side=Math.min(img.naturalWidth,img.naturalHeight);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,512,512);sources[p.u.id]=c.toDataURL('image/png')}
+      catch{sources[p.u.id]=initialTile(p.u.username,p.self)}
+    }))
+    const svg=editorSvg(scene,o,{names,pins,exporting:true,sources}),image=new Image()
+    image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await image.decode()
+    const c=el('canvas');c.width=scene.width*Number(o.exportScale);c.height=scene.height*Number(o.exportScale);c.getContext('2d').drawImage(image,0,0,c.width,c.height)
+    const mime='image/'+o.format,blob=await new Promise(resolve=>c.toBlob(resolve,mime,o.quality/100))
+    if(!blob||blob.type!==mime)throw Error('Unsupported export format')
+    downloadEditorBlob(blob,`mycircle-${user}.${o.format==='jpeg'?'jpg':o.format}`)
+  }catch(error){console.error('Export failed',error);notify('导出失败，请重试或改用 PNG|Export failed; retry or choose PNG')}
+  finally{button.disabled=false}
+}
+initEditor()
+</script></body></html>

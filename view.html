@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fafaf8"><title>MyCircle · 互动圈</title><style>/*STYLE*/</style></head>
+<body><header><nav><strong><svg viewBox="0 0 40 40" width="25" id="logo" aria-hidden="true"></svg>MyCircle</strong>
+<button id="importer" hidden data-i="upload" data-t="导入存档|Import archive"></button><input hidden disabled type="file" id="file" accept=".json,.js">
+<button id="lang" data-i="globe">EN</button><button hidden id="logout" data-t="退出连接|Disconnect"></button></nav></header>
+<main>
+<div id="connection">
+<form><div class="connection-fields"><div class="input-group"><label for="name" data-t="X 用户名|X username"></label><div class="handle-input"><span>@</span><input id="name" placeholder="username" aria-label="X 用户名" required pattern="@?[a-zA-Z0-9_]{1,15}" autocomplete="off"></div></div>
+<div class="input-group"><label for="auth">auth_token</label><input id="auth" type="password" placeholder="••••••••" required autocomplete="off"></div><div class="input-group"><label for="csrf">ct0</label><input id="csrf" type="password" placeholder="••••••••" required autocomplete="off"></div>
+<button class="primary" id="go" data-t="生成互动圈 ↗|Generate circle ↗"></button></div><p class="privacy-note" data-t="凭据不写入浏览器存储。成功读取后，可导入本地存档。|Credentials are never saved to browser storage. Local import unlocks after a successful read."></p></form></div>
+<section class="portrait" aria-label="互动圈预览 / Circle preview"><div class="portrait-heading"><div class="history-actions"><button id="undo" data-i="undo" data-t="撤销|Undo"></button><button id="reset" data-i="reset" data-t="重置|Reset"></button></div></div>
+<div class="composition"><div class="margin-note"><span class="note-index">FIG. 01</span><span id="source"></span><span class="sample-note" id="sample-note" data-t="示例互动，仅供预览|Illustrative interactions only"></span></div><div id="stage"><div id="orbit"></div></div><div class="margin-note right-note"><span class="portrait-count" id="portrait-count">50</span><span data-t="位圈内好友|people in orbit"></span></div></div>
+<p id="coverage" role="status" hidden></p><p id="legend" hidden data-t="从右上顺时针：回复 · 提及 · 引用 · 转发|Clockwise from top right: replies · mentions · quotes · reposts"></p></section>
+<div class="tools"><select id="layout" hidden aria-label="排版"><option value="rings" data-t="同心圆环|Concentric rings"></option></select>
+<div class="tool-group size-group"><span class="tool-label" data-t="人数|People"></span><div id="sizes" role="group" aria-label="显示人数 / Circle size"></div></div><div class="tool-group edit-group"><button id="settings" data-i="sliders" aria-expanded="false" aria-controls="options" data-t="设置|Settings"></button><button id="members" data-i="users" aria-expanded="false" aria-controls="manage" data-t="成员|Members"></button></div>
+<button class="primary" id="save" data-i="download" data-t="导出图片|Export image"></button></div>
+<div id="options" hidden><div class="row"><div><label for="safe" data-t="防对线模式|Debate filter"></label><p data-t="降低短时间内连续回复的权重|Discount repeated replies in a day"></p></div><input type="checkbox" role="switch" checked id="safe"></div>
+<div class="row"><span data-t="画布背景|Canvas background"></span><div id="colors"></div></div><div class="row"><label for="gap" data-t="头像间距|Avatar spacing"></label><input type="range" min="0" max="14" value="5" id="gap"><output id="px"></output></div>
+<div class="row"><label for="names" data-t="显示用户名|Show usernames"></label><input type="checkbox" role="switch" id="names"></div></div>
+<div hidden id="manage"><select id="filter" aria-label="成员筛选 / Filter members"></select><input type="search" id="search" aria-label="搜索成员 / Search members"><div id="list"></div></div>
+</main>
+<dialog><div class="row"><h2></h2><button data-i="x" id="close" aria-label="关闭 / Close"></button></div><article></article></dialog><div id="toast" role="status" hidden></div><script>/*APP*/</script></body></html>

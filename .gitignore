@@ -1,0 +1,32 @@
+node_modules
+.next
+.env*
+*.tsbuildinfo
+test-results/
+
+# Local editor metadata, browser traces and independent experiments.
+.openchamber/
+.playwright-mcp/
+MyCircle-OAuth/
+
+# Local investigation scripts (not part of the application/build/tests).
+/analyze.mjs
+/batch.mjs
+/detail.mjs
+/live.mjs
+/ops.mjs
+/probe*.mjs
+/resolve.mjs
+/shape.mjs
+/synd.mjs
+
+# Private credentials, keys and local logs.
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+credentials*.json
+secrets*.json
+.DS_Store
+Thumbs.db
